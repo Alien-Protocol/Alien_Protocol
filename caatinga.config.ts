@@ -75,7 +75,7 @@ export default defineConfig({
     },
     bindingsOutput: "./src/contracts/generated",
   },
-  // Deployment is a DAG; cyclic runtime references are resolved only after all IDs exist.
+
   postDeploy: [
     {
       contract: "oracle-adapter",

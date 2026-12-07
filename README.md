@@ -2,7 +2,6 @@
   <img width="1000" height="350" alt="Alien Protocol banner" src="https://github.com/user-attachments/assets/bc7ea0ff-7278-4b15-9f3e-f204861116cf" />
 </p>
 
-
 <p align="center">
   <strong>Open-source RWA lending infrastructure built on Stellar and Soroban.</strong>
 </p>
@@ -59,7 +58,6 @@ The protocol separates collateral custody, liquidity, pricing, and liquidation i
 - **Built on Stellar** — fast settlement and Soroban-native smart contracts.
 - **Modular by design** — isolated contracts for collateral, liquidity, prices, and liquidations.
 - **Transparent risk controls** — on-chain positions, price freshness checks, pause controls, and liquidation paths.
-
 
 ## 🛸 Architecture
 
@@ -318,7 +316,7 @@ npm run contracts:status
 
 Run this sequence only for fresh instances. Wiring initializes the protocol once and resolves IDs automatically; feeds and collateral settings are separate. For a clean clone or an existing deployment, follow the [deployment guide](docs/deployment.md).
 
-### Reproduce the deployment
+<!-- ### Reproduce the deployment
 
 Everything a reviewer needs to reproduce the Testnet state end to end:
 
@@ -345,7 +343,7 @@ npm run caatinga:generate
 npm run contracts:status
 ```
 
-Expected result: `ctg status` reports all five contracts deployed on Testnet with IDs matching [caatinga.artifacts.json](caatinga.artifacts.json). The recorded deployment used for the demo is already live — step 4 is only for a fresh instance.
+Expected result: `ctg status` reports all five contracts deployed on Testnet with IDs matching [caatinga.artifacts.json](caatinga.artifacts.json). The recorded deployment used for the demo is already live — step 4 is only for a fresh instance. -->
 
 ### 4. Run the frontend
 
@@ -417,7 +415,6 @@ npm run contracts:test:fixture
 cargo llvm-cov --manifest-path contracts/Cargo.toml --workspace --all-features --summary-only
 ```
 
-The [fuzz targets](fuzz/fuzz_targets) are preserved in a separate workspace for use with cargo-fuzz and nightly Rust; they were not exercised by migration validation.
 
 ## 📁 Repository structure
 
