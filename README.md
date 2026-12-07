@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Open-source RWA lending infrastructure built on Stellar and Soroban.</strong>
+  <strong>RWA lending infrastructure built on Stellar and Soroban.</strong>
 </p>
 
 <p align="center">
@@ -227,157 +227,119 @@ All deep-dives: [docs/contracts/](docs/contracts/) · [docs/arch.md](docs/arch.m
 
 ## 🌵 Caatinga workflow
 
-This repository runs Caatinga from the project root, with the Rust workspace rooted in `contracts/`. [caatinga.config.ts](caatinga.config.ts) registers all five deployable contracts and builds the workspace once. The `shared` crate is a library, not a separate deployment.
+[caatinga.config.ts](caatinga.config.ts) registers all five contracts with deployment order, WASM paths, and constructor arguments. The `shared` crate is a library — not deployed separately.
 
 ```bash
-npm ci
-npm run doctor
-npm run contracts:build
-npm run contracts:status
+npm ci && npm run doctor     # verify toolchain
+npm run contracts:build      # compile all 5 WASMs
+npm run contracts:status     # show deployed IDs and binding freshness
 ```
 
-| What to inspect | Where to find it |
+| Reference | Link |
 | --- | --- |
-| Contract paths, WASM outputs, networks, and constructor arguments | [Caatinga configuration](caatinga.config.ts) |
-| Recorded contract IDs, WASM hashes, and deployment history | [Generated artifacts](caatinga.artifacts.json) |
-| Migration boundaries and initialization requirements | [Migration guide](docs/migration.md) |
-| Authorization boundary for collateral seizure | [Vault authorization tests](contracts/collateral-vault/src/tests/test_liquidation.rs) |
+| Contract config (paths, networks, args) | [caatinga.config.ts](caatinga.config.ts) |
+| Deployed IDs, WASM hashes, history | [caatinga.artifacts.json](caatinga.artifacts.json) |
+| Wiring and initialization notes | [Deployment guide](docs/deployment.md) |
+| Migration boundaries | [Migration guide](docs/migration.md) |
 
-The application deployment is recorded in the root artifacts. See the [clean deployment guide](docs/deployment.md), [friction log](docs/friction-log.md), and [submission checklist](docs/submission.md) for wiring, verification, and separate fresh-deployment evidence.
+## ✅ Challenge requirements
 
-## ✅ Challenge requirements and how this repo meets them
-
-Built for the **Multi-Contract & Composable DeFi Challenge**. Every rule and deliverable, and where to verify it.
-
-### Rules
+Built for the **Multi-Contract & Composable DeFi Challenge**.
 
 | Requirement | How it is met | Verify |
 | --- | --- | --- |
-| ≥3 Soroban contracts with real cross-contract calls | Five contracts compose: pool→vault health checks, engine→pool repayment, engine→vault seizure, vault→oracle price reads, all through real `try_` clients | [Engine integration tests](contracts/liquidation-engine/src/tests/test_engine_integration.rs) |
-| Deployment order and wiring in the Caatinga configuration | `caatinga.config.ts` registers all five contracts with explicit order, WASM outputs, networks, and constructor arguments | [caatinga.config.ts](caatinga.config.ts) |
-| Multi-contract deployment and `ctg wire` | `ctg deploy --no-wire` then `ctg wire` resolves dependencies and initializes the protocol without copying contract IDs | [Deployment guide](docs/deployment.md) |
-| Tests covering cross-contract authorization | Unauthorized engine rejection, liquidator auth required, feeder authorization, admin transfer, pause enforcement across contracts | [Vault liquidation tests](contracts/collateral-vault/src/tests/test_liquidation.rs) · [Pool integration](contracts/collateral-vault/src/tests/test_pool_integration.rs) |
-| Composability risks documented (dependency upgrades, reentrancy) | Dedicated section on trust boundaries, dependency rotation, upgrade sets, and Soroban rollback semantics | [arch.md — Composability and upgrade risks](docs/arch.md) |
-
-### Deliverables
+| ≥3 Soroban contracts with real cross-contract calls | Five contracts compose via real `try_` clients: pool→vault, engine→pool, engine→vault, vault→oracle | [Integration tests](contracts/liquidation-engine/src/tests/test_engine_integration.rs) |
+| Deployment order and wiring | `caatinga.config.ts` declares explicit `dependsOn` order and constructor args; `ctg deploy` resolves IDs automatically | [caatinga.config.ts](caatinga.config.ts) |
+| Cross-contract authorization tests | Unauthorized seizure, liquidator auth, feeder auth, admin transfer, and pause enforcement all tested | [Vault liquidation tests](contracts/collateral-vault/src/tests/test_liquidation.rs) |
+| Composability risks documented | Trust boundaries, dependency rotation, upgrade atomicity, and Soroban rollback semantics | [arch.md](docs/arch.md) |
 
 | Deliverable | Where |
 | --- | --- |
-| Public GitHub repository | This repository |
-| Architecture diagram | [Architecture](#-architecture) · per-contract diagrams in [docs/contracts/](docs/contracts/) |
-| Caatinga configuration and generated artifacts | [caatinga.config.ts](caatinga.config.ts) · [caatinga.artifacts.json](caatinga.artifacts.json) |
-| Reproducible clean deployment procedure | [Deployment guide](docs/deployment.md) · [Reproduce the deployment](#reproduce-the-deployment) below |
-| Testnet demonstration with consistent `ctg status` | `npm run contracts:status` · five contracts deployed on Testnet |
-| Demo video (≤3 min) | [https://youtu.be/PHatrAXizTw](https://youtu.be/PHatrAXizTw) |
-| Caatinga friction log | [Friction log](docs/friction-log.md) |
+| Architecture diagram | [Architecture](#-architecture) · [docs/contracts/](docs/contracts/) |
+| Caatinga config and artifacts | [caatinga.config.ts](caatinga.config.ts) · [caatinga.artifacts.json](caatinga.artifacts.json) |
+| Reproducible deployment | [Reproduce the deployment](#4-reproduce-the-deployment) · [Deployment guide](docs/deployment.md) |
+| Live Testnet status | `npm run contracts:status` |
+| Demo video | [youtu.be/PHatrAXizTw](https://youtu.be/PHatrAXizTw) |
+| Caatinga friction log | [docs/friction-log.md](docs/friction-log.md) |
 
 ## 🚀 Getting started
 
 ### Prerequisites
 
-- Node.js 22 or later and npm
-- [Rust](https://www.rust-lang.org/tools/install) with `rustup`; this workspace pins Rust **1.94.1**
+- Node.js 22+, npm
+- [Rust](https://www.rust-lang.org/tools/install) with `rustup` (workspace pins **1.94.1**)
 - [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli/stellar-cli)
-- Git and the `wasm32v1-none` Rust target
-- A local Stellar CLI identity with testnet funds when deploying
+- A funded Stellar CLI identity for testnet deployment
 
-### 1. Clone and install
+---
+
+### ⚡ One-command setup
+
+Clone the repo and run everything — install, build, test, deploy, smoke, and generate bindings — in one shot:
 
 ```bash
 git clone https://github.com/Alien-Protocol/Alien_Protocol.git
 cd Alien_Protocol
-npm ci
-rustup target add wasm32v1-none
-stellar --version
-npm run doctor
+./reproduce.sh
 ```
 
-### 2. Build and test
+> Uses `testnet` and the `admin` identity by default. Override with:
+> ```bash
+> NETWORK=testnet SOURCE=<your-identity> ./reproduce.sh
+> ```
 
-```bash
-npm run contracts:build
-npm test
-npm run contracts:test:wasm
-```
-
-### 3. Deploy to testnet
-
-Use your funded Stellar CLI identity in place of `admin`:
-
-```bash
-export STELLAR_RPC_URL=https://soroban-testnet.stellar.org
-export STELLAR_NETWORK_PASSPHRASE='Test SDF Network ; September 2015'
-npx ctg deploy --network testnet --source admin --no-wire --no-generate
-npx ctg wire --network testnet --source admin
-npx ctg smoke --network testnet --source admin
-npm run caatinga:generate
-npm run contracts:status
-```
-
-Run this sequence only for fresh instances. Wiring initializes the protocol once and resolves IDs automatically; feeds and collateral settings are separate. For a clean clone or an existing deployment, follow the [deployment guide](docs/deployment.md).
-
-<!-- ### Reproduce the deployment
-
-Everything a reviewer needs to reproduce the Testnet state end to end:
-
-```bash
-# 1. Install and verify the toolchain
-npm ci && npm run doctor
-
-# 2. Build all five WASMs
-npm run contracts:build
-
-# 3. Run the full test suite (415 native + 12 WASM settlement tests)
-npm test
-npm run contracts:test:wasm
-
-# 4. Deploy to Testnet (fresh instance)
-export STELLAR_RPC_URL=https://soroban-testnet.stellar.org
-export STELLAR_NETWORK_PASSPHRASE='Test SDF Network ; September 2015'
-npx ctg deploy --network testnet --source admin --no-wire --no-generate
-npx ctg wire --network testnet --source admin
-npx ctg smoke --network testnet --source admin
-
-# 5. Regenerate bindings and confirm status
-npm run caatinga:generate
-npm run contracts:status
-```
-
-Expected result: `ctg status` reports all five contracts deployed on Testnet with IDs matching [caatinga.artifacts.json](caatinga.artifacts.json). The recorded deployment used for the demo is already live — step 4 is only for a fresh instance. -->
-
-### 4. Run the frontend
-
-Export the recorded deployment addresses with `npm run caatinga:sync-env`; the app prefers IDs in `.env` and falls back to the selected network in [caatinga.artifacts.json](caatinga.artifacts.json). Review `.env.example` for optional settings, then run:
+After it completes, start the app:
 
 ```bash
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) or the [dashboard](http://localhost:3000/app). Contract IDs come from environment settings when present, with Caatinga artifacts as the fallback.
+---
 
-For demo data without transactions: `NEXT_PUBLIC_DATA_SOURCE=mock npm run dev`.
+### 🔧 Manual setup
 
-### 5. Regenerate bindings
+Prefer to run each step yourself:
 
+**1. Install**
 ```bash
-npm run contracts:generate  # From local contracts
-# Or, from deployments recorded in caatinga.artifacts.json:
+git clone https://github.com/Alien-Protocol/Alien_Protocol.git
+cd Alien_Protocol
+npm ci
+rustup target add wasm32v1-none
+npm run doctor
+```
+
+**2. Build**
+```bash
+npm run contracts:build
+```
+
+**3. Test**
+```bash
+npm test                      # 415 native tests
+npm run contracts:test:wasm   # 12 WASM integration tests
+```
+
+**4. Deploy**
+```bash
+export STELLAR_RPC_URL=https://soroban-testnet.stellar.org
+export STELLAR_NETWORK_PASSPHRASE='Test SDF Network ; September 2015'
+npx ctg deploy --network testnet --source admin --no-generate
+npx ctg smoke --network testnet --source admin
+```
+
+**5. Generate bindings and check status**
+```bash
 npm run caatinga:generate
-
-npm run typecheck
-npm run test:frontend       # Requires Bun
+npm run contracts:status
 ```
 
-Keep `.env` addresses aligned with the deployment used for generation. Do not hand-edit `src/contracts/generated/`. Compatible changes need no UI edits; changed methods or arguments may require adapter updates. Restart the app after regeneration.
-
-For production:
-
+**6. Run the frontend**
 ```bash
-npm run build
-npm run start
+npm run dev
 ```
 
-Optional services: configure `DATABASE_URL` and run `npm run db:migrate` for persistent history; configure `GOOGLE_SCRIPT_URL` and `RESEND_API_KEY` for waitlist subscriptions.
+Open [localhost:3000](http://localhost:3000).
 
 ## 🧪 Quality checks
 
