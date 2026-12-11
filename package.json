@@ -12,7 +12,7 @@
     "doctor": "ctg doctor",
     "contracts:build": "ctg build",
     "contracts:test": "npm run contracts:test:fixture && cargo test --manifest-path contracts/Cargo.toml --locked --workspace --all-features",
-    "contracts:test:fixture": "cargo build --manifest-path contracts/Cargo.toml --locked -p collateral-vault --target wasm32v1-none --release",
+    "contracts:test:fixture": "cargo build --manifest-path contracts/Cargo.toml --locked -p collateral-vault -p oracle-adapter --target wasm32v1-none --release",
     "contracts:test:wasm": "npm run contracts:build && ALIEN_PROTOCOL_WASM_DIR=\"$PWD/target/wasm32v1-none/release\" cargo test --manifest-path contracts/Cargo.toml --locked -p liquidation-engine test_engine_integration",
     "contracts:fmt": "cargo fmt --manifest-path contracts/Cargo.toml --all --check",
     "contracts:lint": "npm run contracts:test:fixture && cargo clippy --manifest-path contracts/Cargo.toml --locked --workspace --all-targets --all-features -- -D warnings",

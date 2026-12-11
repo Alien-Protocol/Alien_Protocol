@@ -2,12 +2,8 @@ import { defineConfig } from "@caatinga/core";
 
 const borrowAsset =
   process.env.ALIEN_BORROW_ASSET || "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
-const providers =
-  process.env.ALIEN_ORACLE_PROVIDERS ||
-  JSON.stringify({
-    redstone: "CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3",
-    reflector: "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
-  });
+// Register providers later, in priority order, using set_provider.
+const providers = process.env.ALIEN_ORACLE_PROVIDERS || "{}";
 const protocolContracts = [
   "oracle-adapter",
   "collateral-vault",

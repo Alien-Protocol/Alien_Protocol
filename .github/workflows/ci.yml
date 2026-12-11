@@ -42,8 +42,8 @@ jobs:
       - name: Clippy (warnings as errors)
         run: npm run contracts:lint
 
-      - name: Build the collateral-vault WASM fixture
-        run: cargo build --manifest-path contracts/Cargo.toml --locked -p collateral-vault --target wasm32v1-none --release
+      - name: Build WASM upgrade fixtures
+        run: cargo build --manifest-path contracts/Cargo.toml --locked -p collateral-vault -p oracle-adapter --target wasm32v1-none --release
 
       - name: Native tests
         run: cargo test --manifest-path contracts/Cargo.toml --locked --workspace --all-features

@@ -1,6 +1,6 @@
 # Oracle Adapter
 
-The oracle is the pricing layer. It resolves a fresh price per asset from configured feeds (RedStone first, Reflector fallback), normalizes decimals, and fails closed: no fresh price, no valuation.
+The oracle is the pricing layer. It resolves a fresh price per asset from configured feeds (up to four providers in registration order), normalizes decimals, and fails closed: no fresh price, no valuation.
 
 ## How it works
 
@@ -8,8 +8,8 @@ The oracle is the pricing layer. It resolves a fresh price per asset from config
 %%{init: {"theme": "base", "themeVariables": {"background": "#0B1020", "fontFamily": "Inter, ui-sans-serif, system-ui", "lineColor": "#A78BFA", "textColor": "#F8FAFC"}}}%%
 flowchart LR
     Caller([Caller]) o1@-->|get_price_or_fail| OA[Oracle Adapter]
-    OA o2@-->|1st| RS[RedStone]
-    OA o3@-->|2nd fallback| RF[Reflector]
+    OA o2@-->|1st| RS[First provider]
+    OA o3@-->|2nd fallback| RF[Next provider]
     RS o4@-->|"price + timestamp"| OA
     RF o5@-->|"price + timestamp"| OA
     OA o6@-->|scaled price| Caller
@@ -32,7 +32,7 @@ flowchart LR
 
 ### Price resolution
 
-`get_price_or_fail` resolves the asset's ordered sources. RedStone comes first; Reflector is the fallback. Each source enforces its own staleness window; if all sources are stale, the read fails. Manual (unmapped) assets enforce the global staleness threshold directly. A display quote (`get_display_price`) may show an older observation with its timestamp, but borrowing and liquidation always use the strict read.
+`get_price_or_fail` tries configured asset feeds in provider registration order, returning the first valid fresh price. All sources use the global staleness window; if all sources fail, the read fails. Manual (unmapped) assets enforce the global staleness threshold directly. A display quote (`get_display_price`) may show an older observation with its timestamp, but borrowing and liquidation always use the strict read.
 
 ### Publication
 
@@ -47,7 +47,7 @@ The staleness threshold (default 3,600 seconds) bounds every risk-relevant read.
 
 ## Feed configuration
 
-CETES uses RedStone; USDC and EURC use Reflector. An oracle feed provides a valuation; enabling an asset as collateral additionally requires a vault risk configuration. See [oracle sources](../oracle-sources.md).
+Providers and asset feed identifiers are configured by the admin. An oracle feed provides a valuation; enabling an asset as collateral additionally requires a vault risk configuration. See [oracle sources](../oracle-sources.md).
 
 ## Key entry points
 
@@ -55,11 +55,13 @@ CETES uses RedStone; USDC and EURC use Reflector. An oracle feed provides a valu
 | --- | --- | --- |
 | `get_price_or_fail` | read | Fresh price or revert (fail closed) |
 | `get_display_price` | read | Display quote with timestamp |
-| `get_price_sources` | read | Ordered fallback config per asset |
+| `get_price_sources` | read | Feed mappings per asset |
 | `set_price` | admin / feeder | Manual write, unmapped assets only |
 | `write_prices` | admin / feeder | Signed RedStone push, mapped assets |
-| `set_price_sources` | admin | Ordered per-asset fallback list |
-| `set_rwa_feed` | admin | Default RedStone → Reflector order |
+| `set_price_sources` | admin | Per-asset provider/feed mappings |
+| `set_provider` / `remove_provider` | admin | Add, replace, or remove a provider (maximum four) |
+| `get_provider_order` | read | Provider registration priority |
+| `upgrade` | admin | Replace uploaded WASM while preserving address and storage |
 | `set_redstone_config` | admin | Signers and quorum threshold |
 | `add_authorized_feeder` / `remove_authorized_feeder` | admin | Feeder allowlist |
 

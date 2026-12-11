@@ -72,9 +72,9 @@
           }
         },
         "oracle-adapter": {
-          "contractId": "CBTU75D5CP5QMUNEFNWMELOSK5XEFAG7JQT3OUTUTCBQCDIPJPCCYWMS",
-          "wasmHash": "31a24f4b3903009e5aa4122e6355461484992778bfb5058cd71c6d48f39a6aae",
-          "deployedAt": "2026-12-03T07:10:29.104Z",
+          "contractId": "CCN5L3DPJC426LRB5DYXBRIFGBWKEZM3BMW5LROLYCXBPFPWUJI34ZZT",
+          "wasmHash": "affa06bae75f2cfa35248d7caf04aa57d469fc64f2c065a6b3f864c8ce402390",
+          "deployedAt": "2026-12-11T07:14:18.235Z",
           "sourcePath": "./contracts/oracle-adapter",
           "wasmPath": "./target/wasm32v1-none/release/oracle_adapter.wasm",
           "dependencies": [],
@@ -145,16 +145,32 @@
                 "timestamp": "2026-11-29T04:00:41.923Z",
                 "checksum": "282a74a75162c681b5acb9567d38641a2fc84c61693e6a247f2bd907f0c7d95b"
               }
+            },
+            {
+              "contractId": "CBTU75D5CP5QMUNEFNWMELOSK5XEFAG7JQT3OUTUTCBQCDIPJPCCYWMS",
+              "wasmHash": "31a24f4b3903009e5aa4122e6355461484992778bfb5058cd71c6d48f39a6aae",
+              "deployedAt": "2026-12-03T07:10:29.104Z",
+              "supersededAt": "2026-12-11T07:14:18.235Z",
+              "reason": "force-redeploy",
+              "upgradeType": "new-contract",
+              "metadata": {
+                "gitCommit": "c2765495e79a878eb9b3d8468149eeaf1f56b9ad",
+                "rustcVersion": "rustc 1.94.1 (e408947bf 2026-03-25)",
+                "caatingaVersion": "3.14.0",
+                "network": "testnet",
+                "timestamp": "2026-12-03T07:10:29.102Z",
+                "checksum": "31a24f4b3903009e5aa4122e6355461484992778bfb5058cd71c6d48f39a6aae"
+              }
             }
           ],
           "upgradeStrategy": "redeploy",
           "metadata": {
-            "gitCommit": "c2765495e79a878eb9b3d8468149eeaf1f56b9ad",
+            "gitCommit": "754e29699406d3c1337b0bec8caf0853c6229ca3",
             "rustcVersion": "rustc 1.94.1 (e408947bf 2026-03-25)",
-            "caatingaVersion": "3.14.0",
+            "caatingaVersion": "3.14.1",
             "network": "testnet",
-            "timestamp": "2026-12-03T07:10:29.102Z",
-            "checksum": "31a24f4b3903009e5aa4122e6355461484992778bfb5058cd71c6d48f39a6aae"
+            "timestamp": "2026-12-11T07:14:18.232Z",
+            "checksum": "affa06bae75f2cfa35248d7caf04aa57d469fc64f2c065a6b3f864c8ce402390"
           }
         },
         "lending-pool": {
@@ -380,12 +396,12 @@
       "dependencyGraph": {
         "deployment-factory": [],
         "oracle-adapter": [],
+        "collateral-vault": [
+          "oracle-adapter"
+        ],
         "lending-pool": [
           "oracle-adapter",
           "collateral-vault"
-        ],
-        "collateral-vault": [
-          "oracle-adapter"
         ],
         "liquidation-engine": [
           "oracle-adapter",
